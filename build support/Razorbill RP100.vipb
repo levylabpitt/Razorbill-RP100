@@ -1,7 +1,7 @@
-<VI_Package_Builder_Settings Version="2018" Created_Date="2018-06-23 14:13:08" Modified_Date="2026-10-01 18:45:50" Creator="Patrick" Comments="" ID="206a43ed699bfba62c7652f7e026f208">
+<VI_Package_Builder_Settings Version="2018" Created_Date="2018-06-23 14:13:08" Modified_Date="2026-12-15 09:07:46" Creator="Patrick" Comments="" ID="89bfa5573bbd14bdec5ab8ca1aa4ea7b">
   <Library_General_Settings>
     <Package_File_Name>Levylab_lib_Razorbill_RP100</Package_File_Name>
-    <Library_Version>2.2.7.22</Library_Version>
+    <Library_Version>2.3.7.23</Library_Version>
     <Auto_Increment_Version>false</Auto_Increment_Version>
     <Library_Source_Folder>..\lvsrc</Library_Source_Folder>
     <Library_Output_Folder>..\builds\Package</Library_Output_Folder>
@@ -35,7 +35,22 @@
       <Copyright/>
       <Packager/>
       <URL/>
-      <Release_Notes>- Built with the Logger.Error release that fixes levylabpitt/Logger.Error #1 (the logger's CPU use grew with uptime).</Release_Notes>
+      <Release_Notes>Built with Instrument Framework 1.15.15, RemoteControl.ZMQ 1.5.6, JSON-RPC 1.3.2 and labview-zmq 3.7.2. The previous release was built with Instrument Framework 1.15.13, RemoteControl.ZMQ 1.3.7 and JSON-RPC 1.2.6.
+
+**Compatibility (scripts that send commands to this instrument):**
+- **Errors are now sent as JSON-RPC errors.** Before, an unsupported or failed command (for example error 4001 "command not supported") got an empty result with no error. Python clients now get an `error` member instead of `None`, and LabVIEW clients get the error on error out with its original code. Check scripts that relied on the empty result.
+- A reply to a command that returns nothing now includes `"result": null`, as JSON-RPC 2.0 requires.
+
+Fixes
+- A request that is not valid JSON gets a "Parse error" reply (-32700), and a request without a `method` gets "Invalid Request" (-32600). The instrument keeps answering the requests that follow. Before, a request that was not valid JSON got no reply, and the instrument stopped answering every command until it was restarted.
+- No more LabVIEW crashes ("ZeroMQ Abort", then error 1097) when a client retries while the instrument is down or restarting.
+- A request that gets no reply returns error 123 (timeout) instead of an empty reply with no error.
+- The application exits cleanly when closed. Fixed a hang in `zmq_ctx_destroy` after a timeout, error 5559 ("ZMQ context owner did not start"), and an error 4 dialog on close when ZMQ diagnostic logging is on.
+- LabVIEW programs that use this instrument's API no longer leak a connection when they call Open on an instrument that is already open (Instrument-Framework#201). Repeated Opens could crash LabVIEW after about 160 sockets.
+- No longer needs the Visual C++ 2010 redistributable.
+
+Known issues
+- Rarely, the application cannot quit and LabVIEW shows "Resetting VI" (RemoteControl.ZMQ#3). End it from Task Manager.</Release_Notes>
     </Description>
     <Destinations>
       <Toolkit_VIs>
@@ -298,7 +313,7 @@
         <Path>..\lvsrc\Inst.RP100\API\setState.vi</Path>
         <VI_Title/>
       </Items_Data>
-      <GUID>C330919647B8A8FF9081BBAA75BDD6AD</GUID>
+      <GUID>59E05F6C471B11AE6B34CD66ADB80355</GUID>
     </Functions_Palette_Data>
   </Library_Palette_Definition>
 </VI_Package_Builder_Settings>
